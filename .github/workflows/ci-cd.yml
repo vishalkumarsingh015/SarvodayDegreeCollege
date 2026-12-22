@@ -1,3 +1,53 @@
+# name: Sarvoday College CI/CD
+
+# on:
+#   push:
+#     branches: [main]
+
+#   pull_request:
+#     branches: [main]
+
+#   workflow_dispatch:
+
+# permissions:
+#   contents: read
+
+# jobs:
+#   build:
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Checkout source code
+#         uses: actions/checkout@v6
+
+#       - name: Setup Node.js
+#         uses: actions/setup-node@v7
+#         with:
+#           node-version: '24'
+
+#       - name: Check JavaScript
+#         run: node --check src/build.mjs
+
+#       - name: Build website
+#         run: npm run build
+
+#       - name: Validate build
+#         run: |
+#           test -f dist/index.html
+#           test -f dist/styles.css
+#           test -f dist/app.js
+#           test -d dist/assets
+
+#       - name: Upload build artifact
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: sarvoday-college-website
+#           path: dist/
+#           if-no-files-found: error
+#           retention-days: 7
+
+
+
 name: Sarvoday College CI/CD
 
 on:
@@ -16,6 +66,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      pages: read
+
     steps:
       - name: Checkout source code
         uses: actions/checkout@v6
@@ -26,7 +80,9 @@ jobs:
           node-version: '24'
 
       - name: Check JavaScript
-        run: node --check src/build.mjs
+        run: |
+          node --check src/build.mjs
+          node --check src/serve.mjs
 
       - name: Build website
         run: npm run build
@@ -45,3 +101,56 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+
+      - name: Configure GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+
+      - name: Fix GitHub Pages paths
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          base = "/SarvodayDegreeCollege"
+
+          for p in Path("dist").rglob("*.html"):
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r"""((?:href|src|data-light-src)\s*=\s*["'])/(?!/)""", lambda m: m[1]+base+"/", s)
+              s = re.sub(r'("url"\s*:\s*")/(?!/)', lambda m: m[1]+base+"/", s)
+              p.write_text(s, encoding="utf-8")
+
+          for p in Path("dist").rglob("*.css"):
+              s = p.read_text(encoding="utf-8")
+              s = re.sub(r"""(url\(\s*["']?)/(?!/)""", lambda m: m[1]+base+"/", s)
+              p.write_text(s, encoding="utf-8")
+          PY
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
