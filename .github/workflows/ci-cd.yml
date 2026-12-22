@@ -1,0 +1,47 @@
+name: Sarvoday College CI/CD
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Check JavaScript
+        run: node --check src/build.mjs
+
+      - name: Build website
+        run: npm run build
+
+      - name: Validate build
+        run: |
+          test -f dist/index.html
+          test -f dist/styles.css
+          test -f dist/app.js
+          test -d dist/assets
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sarvoday-college-website
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
