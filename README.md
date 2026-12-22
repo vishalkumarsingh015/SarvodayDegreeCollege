@@ -1,26 +1,27 @@
-# Sarvoday Degree College, Birhara
-A responsive, dependency-free, static multi-page website using HTML, CSS and JavaScript with Node.js for generating the shared pages. The original logo and published college photographs were supplied by the client or obtained from the existing public website.
+SARVODAY DEGREE COLLEGE - PERMANENT HTML NO-OVERWRITE FIX
 
-## Local development (Node.js 18+)
-1. Open the project directory.
-2. Run `npm run dev`.
-3. Open http://localhost:4173.
-4. Edit `src/data.mjs` for institutional data and `src/build.mjs` for templates. Styles and interaction code are `dist/styles.css` and `dist/app.js`.
-5. Run `npm run build` to regenerate all 33 HTML pages.
+1. In your local project F:\SarvodayDegreeCollege, stop the local server
+   (Ctrl+C) if running.
+2. Back up your complete project before changing anything.
+3. Back up the existing src/build.mjs as src/build-generator.mjs.bak.
+   Do not run that old generator unless you intentionally want to regenerate
+   and overwrite the HTML pages.
+4. Copy ONLY the src/build.mjs from this ZIP into the existing project.
+   Do not delete or replace the dist directory. It contains all your pages,
+   assets, stylesheet and browser scripts.
+5. Edit any page directly, e.g. dist/the-founder/index.html.
+6. Run npm.cmd run build (it now validates files without regenerating them).
+7. Run npm.cmd run dev to preview. Visit your normal localhost URL.
+8. Commit your HTML modifications and the new src/build.mjs and push main.
+   Existing GitHub Actions should deploy the committed dist files and patch
+   the Pages URLs in its runner copy, without changing your local source.
 
-## Deployment
-The `dist/` directory is the complete static site, including assets. Serve it with directory index support (index.html). Hosting configuration in `.openai/hosting.json` belongs to the ChatGPT Site; it is not needed for a separate normal static web host.
-
-## Content and functionality
-- Existing public source: https://sdcbirhara.com/
-- Affiliation, leadership, B.A./B.Sc. programmes, faculty, syllabus documents, admission information, contact and events were based on the public source.
-- Missing scholarship, principal message, placement and counselling content is marked as not yet published; no details were invented.
-- Admission checklist is saved on the visitor's device. The contact form prepares an email or WhatsApp draft; there is no submission database.
-- Syllabus and merit list documents link to the original published URLs. Current admission deadlines and external resources must be confirmed with the institution.
-- The site does not replace the existing public domain; any domain change or public launch should be separately approved and configured.
-
-## Windows / VS Code
-Open the extracted `SarvodayDegreeCollege` folder in VS Code, then select Terminal → New Terminal.
-Run `node -v`, followed by `npm run dev`. Open the URL printed in your terminal or use http://localhost:4173.
-If PowerShell blocks npm.ps1, use `npm.cmd run dev` or choose Command Prompt as the terminal profile.
-There are no third-party npm dependencies to install. Keep the dist/assets folder with the project.
+After this change:
+- dist/ is the editable static website source and MUST stay tracked in Git.
+- src/data.mjs no longer automatically generates page content; make changes
+  directly in HTML. Shared header/footer and search entries may need manual
+  updates on multiple pages. 
+- This fix cannot restore edits already overwritten by the previous generator.
+- The current local HTML, CSS, JS and images remain intact.
+- No package.json or workflow replacement is needed if you use the previously
+  provided package.json and GitHub Pages workflow.
